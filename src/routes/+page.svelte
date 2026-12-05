@@ -44,10 +44,6 @@
 		localStorage.setItem(CLOCK_KEY, id);
 	}
 
-	/* Changing a name you already have: the tick (or Enter) keeps the new
-	   one, Escape puts the old one back. */
-	const changing = $derived(askName && !!savedName());
-
 	async function editName() {
 		askName = true;
 		await tick();
@@ -64,12 +60,13 @@
 		askName = false;
 	}
 
+	/* Whenever the name is asked for, the tick (or Enter) keeps it; when
+	   you're changing one you already had, Escape puts the old one back. */
 	function onNameKey(event: KeyboardEvent) {
-		if (!changing) return;
 		if (event.key === 'Enter') {
 			event.preventDefault();
 			confirmName();
-		} else if (event.key === 'Escape') {
+		} else if (event.key === 'Escape' && savedName()) {
 			name = savedName();
 			askName = false;
 		}
@@ -128,18 +125,16 @@
 					placeholder="e.g. Ada"
 					required={askName}
 				/>
-				{#if changing}
-					<button
-						type="button"
-						class="btn accent icon-btn rise"
-						aria-label="Save name"
-						title="Save name"
-						disabled={!cleanName(name)}
-						onclick={confirmName}
-					>
-						<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" /></svg>
-					</button>
-				{/if}
+				<button
+					type="button"
+					class="btn accent icon-btn rise"
+					aria-label="Save name"
+					title="Save name"
+					disabled={!cleanName(name)}
+					onclick={confirmName}
+				>
+					<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" /></svg>
+				</button>
 			</div>
 		{/if}
 
