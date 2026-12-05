@@ -35,8 +35,6 @@
 	/** The Copy button says "Copied!" for a moment after you press it. */
 	let copied = $state(false);
 	let copiedTimer: ReturnType<typeof setTimeout> | undefined;
-	/** The homepage already copied the link on the way here. */
-	let autoCopied = $state(false);
 	let announcement = $state('');
 
 	onMount(() => {
@@ -44,10 +42,6 @@
 		const c = new GameConnection(code, playerId());
 		conn = c;
 		name = savedName();
-		if (sessionStorage.getItem('c4oc:copied') === code) {
-			autoCopied = true;
-			sessionStorage.removeItem('c4oc:copied');
-		}
 		const timer = setInterval(() => (now = c.serverNow()), 100);
 		return () => {
 			clearInterval(timer);
@@ -114,8 +108,11 @@
 	$effect(() => {
 		if (!s || s.phase !== 'playing' || s.moves.length > 0 || toastFor === s.game) return;
 		toastFor = s.game;
-		const who = me === s.first ? 'You go' : `${nameOf(s.first)} goes`;
-		startToast = s.game === 1 ? `Coin flip: ${who.toLowerCase()} first` : `Game ${s.game} · ${who} first`;
+		const mine = me === s.first;
+		startToast =
+			s.game === 1
+				? `Coin flip: ${mine ? 'you go' : `${nameOf(s.first)} goes`} first`
+				: `Game ${s.game} · ${mine ? 'You go' : `${nameOf(s.first)} goes`} first`;
 		announcement = startToast;
 		setTimeout(() => (startToast = null), 2600);
 	});
@@ -267,10 +264,7 @@
 						<button class="btn" onclick={share}>Share</button>
 					{/if}
 				</div>
-				<p class="sub">
-					{#if autoCopied}Already copied to your clipboard ·{/if}
-					The game starts as soon as they open it · {clockLabel(s.clock)}
-				</p>
+				<p class="sub">The game starts as soon as they open it · {clockLabel(s.clock)}</p>
 			</section>
 		{:else if s.phase === 'waiting' && me === null}
 			<form class="card panel rise" aria-labelledby="join" onsubmit={join}>
@@ -378,7 +372,6 @@
 		margin: 0;
 		padding: 16px 20px;
 		text-align: center;
-		animation: rise 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 	}
 
 	.panel.slim {
@@ -433,26 +426,22 @@
 	.toast {
 		font-size: 18px;
 		padding: 8px 18px;
-		animation: rise 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+		border-radius: 14px;
+		text-align: center;
 	}
 
-	@keyframes rise {
-		from {
-			opacity: 0;
-			transform: translateY(-12px);
-		}
-	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.panel,
-		.toast {
-			animation: none;
-		}
-	}
 
 	@media (max-width: 480px) {
 		.row {
 			flex-wrap: wrap;
+		}
+		/* The link gets a line of its own, so the code at its end shows. */
+		.row .field {
+			flex-basis: 100%;
+		}
+		.row .btn {
+			flex: 1;
 		}
 		.panel h2 {
 			font-size: 20px;

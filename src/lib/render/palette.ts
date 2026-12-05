@@ -48,7 +48,7 @@ export type Theme = {
 };
 
 export const THEMES: Record<ThemeName, Theme> = {
-	night: { name: 'night', pageInk: '#6f6872', pageLight: 0.2, pageFall: 0.06, shadow: 0.7, edge: 0.85, waveSign: 1 },
+	night: { name: 'night', pageInk: '#6f6872', pageLight: 0.22, pageFall: 0, shadow: 0.7, edge: 0.85, waveSign: 1 },
 	paper: { name: 'paper', pageInk: '#b9a9b4', pageLight: 0.96, pageFall: 0, shadow: 0.8, edge: 0.8, waveSign: -0.5 }
 };
 

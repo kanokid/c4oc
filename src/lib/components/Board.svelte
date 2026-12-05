@@ -2,6 +2,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { COLS, ROWS, landingRow, type Board, type Player } from '#lib/game/rules.ts';
 	import { createBoardRenderer, type BoardRenderer, type Layout } from '#lib/render/board.gl.ts';
+	import { prefs } from '#lib/prefs.svelte.ts';
 	import { theme } from '#lib/theme.svelte.ts';
 
 	/* The board, full-window, drawn by the shader. It shows `board` as it is,
@@ -41,13 +42,17 @@
 	const layout: Layout = $derived.by(() => {
 		const t = Math.ceil(top / CELL);
 		const b = Math.ceil(bottom / CELL);
-		const c = Math.max(14, Math.min(40, Math.floor(Math.min((cols - 8) / 7.3, (rows - t - b) / 7.8))));
+		// On a tall phone screen the board takes nearly the full width and sits
+		// low, where a thumb can reach it; elsewhere it is centred.
+		const portrait = rows > cols * 1.3;
+		const across = portrait ? 7.15 : 7.3;
+		const c = Math.max(14, Math.min(40, Math.floor(Math.min((cols - 8) / across, (rows - t - b) / 7.8))));
 		const free = rows - t - b - 7.8 * c;
 		return {
 			width: cols,
 			height: rows,
 			x: Math.floor((cols - COLS * c) / 2),
-			y: Math.round(t + 1.8 * c + Math.max(0, free / 2)),
+			y: Math.round(t + 1.8 * c + Math.max(0, free * (portrait ? 0.8 : 0.5))),
 			c
 		};
 	});
@@ -204,7 +209,8 @@
 				glow: t < 0 ? 0 : reducedMotion ? 0.6 : 0.5 + 0.5 * Math.sin(t * 6),
 				dim: t < 0 ? 0 : Math.min(1, t / 0.4),
 				wave: t < 0 ? 0 : t * 60 * unit,
-				waveLight: t < 0 || reducedMotion ? 0 : Math.max(0, 1 - t) * 0.3
+				waveLight: t < 0 || reducedMotion ? 0 : Math.max(0, 1 - t) * 0.3,
+				symbols: prefs.symbols
 			});
 			raf = requestAnimationFrame(frame);
 		};

@@ -8,8 +8,8 @@
 	import { playerId, savedName, saveName } from '#lib/net/identity.ts';
 	import { grow } from '#lib/motion.ts';
 
-	/* One big button: make a game, copy its link, and go and wait for a
-	   friend. Your name is asked for once and remembered on this device. */
+	/* One big button: make a game and go and wait for a friend (the
+	   waiting screen has the link to copy or share). Your name is asked for once and remembered on this device. */
 
 	const CLOCK_KEY = 'c4oc:clock';
 
@@ -94,13 +94,6 @@
 			if (!res.ok) throw new Error(await res.text());
 			const { code } = (await res.json()) as CreateResponse;
 			saveName(name);
-			const link = `${location.origin}/g/${code}`;
-			try {
-				await navigator.clipboard.writeText(link);
-				sessionStorage.setItem('c4oc:copied', code);
-			} catch {
-				// No clipboard here; the waiting screen has a copy button.
-			}
 			await goto(`/g/${code}`);
 		} catch (e) {
 			console.error(e);

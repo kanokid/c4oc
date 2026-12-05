@@ -164,14 +164,27 @@
 		stroke-width: 1.5;
 	}
 
-	@media (max-width: 420px) {
+	/* On a phone each clock drops under its name, so names keep the width. */
+	@media (max-width: 520px) {
 		.bar {
 			gap: 6px;
 			font-size: 16px;
 		}
 		.player {
+			flex-wrap: wrap;
 			padding: 6px 8px;
-			gap: 6px;
+			gap: 2px 6px;
+		}
+		.name {
+			flex: 1 1 0;
+		}
+		.clock {
+			flex-basis: 100%;
+			padding-left: 24px;
+		}
+		.player.yellow .clock {
+			padding: 0 24px 0 0;
+			text-align: right;
 		}
 	}
 </style>

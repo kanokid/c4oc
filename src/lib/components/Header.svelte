@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { prefs } from '#lib/prefs.svelte.ts';
 	import { theme } from '#lib/theme.svelte.ts';
 
 	/* The top of every page: the wordmark (home), whatever the page puts in
@@ -8,6 +9,10 @@
 	   is bound out so the board can keep clear of it. */
 
 	let { center, height = $bindable(0) }: { center?: Snippet; height?: number } = $props();
+
+	// The sun and moon turn in when you switch theme, and only then: not
+	// when a page opens.
+	let switched = $state(false);
 </script>
 
 <header bind:clientHeight={height}>
@@ -17,19 +22,36 @@
 	{#if center}
 		<div class="center">{@render center()}</div>
 	{/if}
-	<button
-		class="btn icon"
-		onclick={() => theme.toggle()}
-		aria-label={theme.name === 'night' ? 'Switch to light mode' : 'Switch to dark mode'}
-	>
-		{#if theme.name === 'night'}
+	<div class="tools">
+		<button
+			class="btn icon symbols"
+			onclick={() => prefs.toggleSymbols()}
+			aria-pressed={prefs.symbols}
+			aria-label="Shapes on pieces (colourblind mode)"
+			title="Shapes on pieces"
+		>
+			<!-- A cross and a triangle: the two pieces' shapes. -->
 			<svg viewBox="0 0 16 16" aria-hidden="true"
+				><path d="M1.2 4.8l5.4 5.4M6.6 4.8l-5.4 5.4M11.8 4.2l3.6 6.2h-7.2Z" /></svg
+			>
+		</button>
+		<button
+			class="btn icon"
+			class:switched
+			onclick={() => {
+				switched = true;
+				theme.toggle();
+			}}
+			aria-label={theme.name === 'night' ? 'Switch to light mode' : 'Switch to dark mode'}
+		>
+			<!-- Both drawn; CSS shows the one for the page's theme, which is
+			     right from the first paint (see app.html). -->
+			<svg class="sun" viewBox="0 0 16 16" aria-hidden="true"
 				><path d="M8 3.5V1.5M8 14.5v-2M3.5 8h-2M14.5 8h-2M4.8 4.8 3.4 3.4M12.6 12.6l-1.4-1.4M4.8 11.2l-1.4 1.4M12.6 3.4l-1.4 1.4" /><circle cx="8" cy="8" r="2.6" /></svg
 			>
-		{:else}
-			<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 1 1 6.5 2.5a4.5 4.5 0 0 0 7 7Z" /></svg>
-		{/if}
-	</button>
+			<svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 1 1 6.5 2.5a4.5 4.5 0 0 0 7 7Z" /></svg>
+		</button>
+	</div>
 </header>
 
 <style>
@@ -97,8 +119,13 @@
 			3px 2px 0 var(--yellow-2);
 	}
 
-	.icon {
+	.tools {
 		grid-area: toggle;
+		display: flex;
+		gap: 10px;
+	}
+
+	.icon {
 		width: 44px;
 		height: 44px;
 		padding: 0;
@@ -112,13 +139,34 @@
 		stroke-width: 1.5;
 		stroke-linecap: round;
 		stroke-linejoin: round;
-		/* The sun and moon turn in as they swap. */
+	}
+
+	/* The sun and moon turn in as they swap. */
+	.switched svg {
 		animation: c4-turn 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.icon svg {
+		.switched svg {
 			animation-name: c4-fade;
 		}
+	}
+
+	/* The icon for the page's theme. */
+	:global(html[data-theme='paper']) .sun,
+	:global(html:not([data-theme='paper'])) .moon {
+		display: none;
+	}
+
+	/* Held down while the shapes are on: the same depth as a press, so a
+	   click on it doesn't jump any further. */
+	:global(html[data-symbols]) .symbols,
+	:global(html[data-symbols]) .symbols:active {
+		transform: translate(2px, 2px);
+		background: var(--panel-lo);
+		box-shadow:
+			inset 2px 2px 0 var(--drop),
+			inset -2px -2px 0 var(--panel-hi),
+			1px 1px 0 var(--drop);
 	}
 </style>

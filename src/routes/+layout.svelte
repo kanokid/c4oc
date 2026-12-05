@@ -2,19 +2,25 @@
 	import favicon from '#lib/assets/favicon.svg';
 	// Geist Pixel (Vercel, SIL OFL 1.1; see the LICENSE.txt beside it).
 	import geistPixel from '#lib/assets/fonts/geist-pixel/GeistPixel-Square.woff2';
-	import { cssVariables } from '#lib/render/palette.ts';
+	import { THEMES, cssVariables } from '#lib/render/palette.ts';
+	import { prefs } from '#lib/prefs.svelte.ts';
 	import { theme } from '#lib/theme.svelte.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 
-	// Print the UI in the same inks as the board.
+	// Print the UI in the same inks as the board: both themes' inks as CSS
+	// variables, picked by html[data-theme] (which app.html sets before the
+	// first paint, and this keeps up to date).
+	const inks = Object.values(THEMES)
+		.map((t) => `html[data-theme='${t.name}']{${Object.entries(cssVariables(t)).map(([k, v]) => `${k}:${v};`).join('')}}`)
+		.join('');
+
 	$effect(() => {
 		const root = document.documentElement;
 		root.dataset.theme = theme.name;
-		for (const [name, value] of Object.entries(cssVariables(theme.current))) {
-			root.style.setProperty(name, value);
-		}
+		if (prefs.symbols) root.dataset.symbols = '';
+		else delete root.dataset.symbols;
 		document.querySelector('meta[name="theme-color"]')?.setAttribute('content', cssVariables(theme.current)['--ground']);
 	});
 </script>
@@ -24,7 +30,7 @@
 	<link rel="icon" href={favicon} />
 	<link rel="preload" href={geistPixel} as="font" type="font/woff2" crossorigin="anonymous" />
 	<meta name="theme-color" content="#4d4553" />
-	{@html `<style>@font-face{font-family:'Geist Pixel';src:url(${geistPixel}) format('woff2');font-display:swap;}</style>`}
+	{@html `<style>@font-face{font-family:'Geist Pixel';src:url(${geistPixel}) format('woff2');font-display:swap;}${inks}</style>`}
 </svelte:head>
 
 {@render children()}
@@ -114,6 +120,14 @@
 		align-items: center;
 		justify-content: center;
 		gap: 8px;
+		/* Every button presses in and pops out smoothly; what's on it just
+		   rides along. (Saved settings are applied before the first paint, so
+		   nothing slides on load.) */
+		transition:
+			transform 0.12s ease-out,
+			box-shadow 0.12s ease-out,
+			background-color 0.12s ease-out,
+			opacity 0.12s ease-out;
 	}
 
 	:global(.btn:active:not(:disabled)) {
@@ -206,6 +220,29 @@
 		box-shadow:
 			inset 2px 2px 0 var(--yellow-6),
 			inset -2px -2px 0 var(--yellow-2);
+	}
+
+	/* Colourblind mode: the pieces' shapes on the small chips too, pressed
+	   in the ink's dark step. */
+	:global(.chip) {
+		position: relative;
+	}
+
+	:global(html[data-symbols] .chip::after) {
+		content: '';
+		position: absolute;
+		inset: 4px;
+		mask: var(--shape) center / contain no-repeat;
+	}
+
+	:global(html[data-symbols] .chip.red::after) {
+		background: var(--red-1);
+		--shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 1l8 8M9 1l-8 8' stroke='black' stroke-width='2.6'/%3E%3C/svg%3E");
+	}
+
+	:global(html[data-symbols] .chip.yellow::after) {
+		background: var(--yellow-1);
+		--shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0.5L9.8 9.5H0.2Z'/%3E%3C/svg%3E");
 	}
 
 	:global(.visually-hidden) {

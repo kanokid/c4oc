@@ -38,6 +38,7 @@ uniform float uWaveLight;  // and its strength
 uniform vec4 uTheme;       // page light, its fall top to bottom, shadow, edge strength
 uniform float uWaveSign;
 uniform vec3 uRamps[32];   // page, blue, red, yellow: eight steps each
+uniform float uSymbols;    // 1: shapes on the pieces (a cross on red, a triangle on yellow)
 
 out vec4 outColour;
 
@@ -59,7 +60,7 @@ float pageLight(vec2 p) {
 }
 
 // A ridged checker: a raised rim, a soft fold, a recessed face.
-float pieceLight(vec2 d) {
+float ridgeLight(vec2 d) {
 	float e = length(d);
 	float lit = dot(d, LIGHT);
 	float f = e > 0.0 ? lit / e : 0.0;
@@ -68,6 +69,30 @@ float pieceLight(vec2 d) {
 	float v = e > ri ? 0.64 * fall : 0.56 * fall;
 	v = mix(v, f > 0.0 ? 0.5 : 0.74, uTheme.w * (1.0 - smoothstep(0.0, 1.4 * uC / 14.0, abs(e - ri))) * abs(f) * 0.8);
 	return mix(v, f > 0.0 ? 0.76 : 0.42, uTheme.w * smoothstep(RP - E, RP, e) * (0.4 + 0.6 * abs(f)));
+}
+
+// The colourblind shapes: a cross for red, a triangle (point up) for
+// yellow. q is in units of the face's radius.
+bool symbolAt(vec2 q, float player) {
+	if (player < 1.5) {
+		vec2 a = abs(q);
+		return max(a.x, a.y) < 0.62 && abs(a.x - a.y) < 0.3;
+	}
+	return q.y < 0.5 && q.y > -0.72 && abs(q.x) < (q.y + 0.72) * 0.62;
+}
+
+// A piece's light: the ridged checker, and the player's shape pressed into
+// its face if asked for. Pressed in, so lit from the upper left its upper
+// left wall is in shadow and its lower right wall catches the light.
+float pieceLight(vec2 d, float player) {
+	float ridge = ridgeLight(d);
+	if (uSymbols < 0.5) return ridge;
+	// Sized to the piece, not its inner face, so the shape reads at a glance.
+	float rs = RP * 0.86;
+	if (!symbolAt(d / rs, player)) return ridge;
+	if (!symbolAt((d + vec2(1.0)) / rs, player)) return 0.12;
+	if (!symbolAt((d - vec2(1.0)) / rs, player)) return 0.66;
+	return 0.26;
 }
 
 bool inDisc(vec2 p, vec3 piece) {
@@ -117,27 +142,27 @@ void main() {
 			bool ghostHere = uGhost.z > 0.5 && abs(cell.x - uGhost.x) < 0.5 && abs(cell.y - uGhost.y) < 0.5;
 			if (piece > 0.5 && dd <= RP) {
 				ink = int(piece) + 1;
-				light = pieceLight(d);
+				light = pieceLight(d, piece);
 				if (won) light += uGlow * 0.18;
 				else light = mix(light, 0.5, uDim * 0.35);
 				light *= sh;
 			} else if (inF) {
 				ink = int(uFall.z) + 1;
-				light = pieceLight(p - uFall.xy) * sh;
+				light = pieceLight(p - uFall.xy, uFall.z) * sh;
 			} else if (ghostHere && dd <= RP && ((int(p.x) + int(p.y)) & 1) == 0) {
 				// The landing preview: the piece printed at half coverage.
 				ink = int(uGhost.z) + 1;
-				light = pieceLight(d) * 0.92 * sh;
+				light = pieceLight(d, uGhost.z) * 0.92 * sh;
 			} else {
 				light = pageLight(p) * (boardAt(p - CB) ? uTheme.z : 1.0);
 			}
 		}
 	} else if (inF) {
 		ink = int(uFall.z) + 1;
-		light = pieceLight(p - uFall.xy);
+		light = pieceLight(p - uFall.xy, uFall.z);
 	} else if (inH) {
 		ink = int(uHover.z) + 1;
-		light = pieceLight(p - uHover.xy);
+		light = pieceLight(p - uHover.xy, uHover.z);
 	} else {
 		// The page, and the shadows cast on it.
 		light = pageLight(p);
@@ -177,6 +202,8 @@ export type BoardFrame = {
 	dim: number;
 	wave: number;
 	waveLight: number;
+	/** Shapes on the pieces, for telling red from yellow without colour. */
+	symbols: boolean;
 };
 
 export type BoardRenderer = {
@@ -232,7 +259,8 @@ export function createBoardRenderer(canvas: HTMLCanvasElement): BoardRenderer {
 		waveLight: u('uWaveLight'),
 		theme: u('uTheme'),
 		waveSign: u('uWaveSign'),
-		ramps: u('uRamps')
+		ramps: u('uRamps'),
+		symbols: u('uSymbols')
 	};
 
 	const piece = (p: Piece): [number, number, number] => (p ? [p.x, p.y, p.player] : [0, 0, 0]);
@@ -263,6 +291,7 @@ export function createBoardRenderer(canvas: HTMLCanvasElement): BoardRenderer {
 			gl.uniform1f(loc.dim, frame.dim);
 			gl.uniform1f(loc.wave, frame.wave);
 			gl.uniform1f(loc.waveLight, frame.waveLight);
+			gl.uniform1f(loc.symbols, frame.symbols ? 1 : 0);
 			gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 		},
 		destroy() {
