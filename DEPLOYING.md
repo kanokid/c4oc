@@ -1,11 +1,12 @@
 # Deploying c4oc
 
-This app has two parts in one process:
+`c4oc` runs as one Bun process (`server/index.ts`). It serves the built site and the realtime game backend on the same port:
 
-- the static SvelteKit site (built to `build/`)
-- the Bun game server (`server/index.ts`) for `POST /api/games`, `GET /ws`, and `GET /health`
+- `POST /api/games` creates a game
+- `GET /ws` handles live play
+- `GET /health` returns a health check
 
-For production, run the Bun server as a long-running process. It serves the built site and the realtime game backend on the same port.
+Run `bun run build` before starting the server so the built site is available.
 
 > **Note:** game state is stored in memory. Restarting the server ends in-progress games.
 
@@ -100,7 +101,7 @@ A template is also available at [`deploy/c4oc.service`](./deploy/c4oc.service).
 
 ## Expose with Cloudflare Tunnel
 
-A Cloudflare Tunnel is a good way to expose the backend over HTTPS/WSS without opening the app port publicly. This is useful when the frontend is on Vercel (HTTPS) and the backend runs on a separate host.
+A Cloudflare Tunnel exposes the running Bun server over HTTPS/WSS without opening the app port publicly. Point the tunnel at your target domain.
 
 ### 1. Install `cloudflared` (Ubuntu/Debian)
 
@@ -128,20 +129,20 @@ tunnel: <TUNNEL-ID>
 credentials-file: /home/ubuntu/.cloudflared/<TUNNEL-ID>.json
 
 ingress:
-  - hostname: api.c4oc.kanokid.xyz
+  - hostname: your-target-domain.example
     service: http://localhost:3000
   - service: http_status:404
 ```
 
-Replace `<TUNNEL-ID>`, the credentials path, and the hostname with your values.
+Replace `<TUNNEL-ID>`, the credentials path, and `hostname` with your target domain.
 
 ### 4. Route DNS
 
 ```bash
-cloudflared tunnel route dns c4oc api.c4oc.kanokid.xyz
+cloudflared tunnel route dns c4oc your-target-domain.example
 ```
 
-This creates the DNS record in Cloudflare for the tunnel hostname (typically a CNAME to `<TUNNEL-ID>.cfargotunnel.com`).
+This creates the DNS record in Cloudflare for your target domain (typically a CNAME to `<TUNNEL-ID>.cfargotunnel.com`).
 
 If an old `A`/`AAAA` record exists for the same name, remove/replace it so the tunnel record is the active one.
 
@@ -172,23 +173,23 @@ sudo cloudflared --config /etc/cloudflared/config.yml service install
 sudo systemctl enable --now cloudflared
 ```
 
-## Vercel frontend + separate backend
+## Frontend + separate backend domain
 
 This codebase currently assumes the frontend and backend are on the **same origin**:
 
 - `src/routes/+page.svelte` creates games with `fetch('/api/games')`
 - `src/lib/net/connection.svelte.ts` connects to `ws(s)://location.host/ws`
 
-If you deploy the static frontend to Vercel and the backend to `https://api.c4oc.kanokid.xyz`, you need one of these setups:
+If you host the frontend on a different domain than the backend, you need one of these setups:
 
 1. **Same-origin proxy (no app code changes).** Route `/api/*` and `/ws` on the frontend domain to the backend. Make sure WebSocket upgrades are proxied.
-2. **Separate backend domain (code changes required).** Make the frontend use configurable backend URLs (for example `PUBLIC_API_BASE` and `PUBLIC_WS_BASE` Vercel env vars), and add CORS handling for `POST /api/games` on the backend. Also set backend `ORIGIN` to the frontend origin.
+2. **Separate backend domain (code changes required).** Make the frontend use configurable backend URLs (for example `PUBLIC_API_BASE` and `PUBLIC_WS_BASE` env vars), and add CORS handling for `POST /api/games` on the backend. Also set backend `ORIGIN` to the frontend origin.
 
 When using a separate backend domain, make sure:
 
 - the backend is reachable over `https://` and `wss://`
 - backend `ORIGIN` matches the frontend origin
-- the Vercel app is redeployed after changing frontend env vars
+- the frontend is rebuilt/redeployed after changing frontend env vars
 
 ## Updating
 
