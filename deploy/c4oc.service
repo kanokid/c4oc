@@ -1,0 +1,21 @@
+# The c4oc server (the site and the game server, one process) as a systemd
+# service on Hack Club Nest. Copy to /etc/systemd/system/c4oc.service, set
+# the paths and the domain, then: systemctl enable --now c4oc
+[Unit]
+Description=c4oc
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Where the repo is checked out, and `which bun`.
+WorkingDirectory=/root/c4oc
+ExecStart=/root/.bun/bin/bun server/index.ts
+# The port you give the Domains tab of the Nest dashboard.
+Environment=PORT=3000
+# Your site's address: WebSocket connections from anywhere else are refused.
+Environment=ORIGIN=https://c4oc.example.hackclub.app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

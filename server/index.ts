@@ -18,10 +18,13 @@ import {
    GET  /health         for the host's checks
 
    In development Vite forwards /api and /ws here, so the site and the
-   server share an origin. In production (Hack Club Nest) the reverse proxy
-   does the same. */
+   server share an origin. In production (Hack Club Nest) this one process
+   also serves the built site (`bun run build`, into build/), so the host
+   only has to point a domain at one port. */
 
 const PORT = Number(process.env.PORT ?? 5200);
+/** Where the built site is; served if it's there. */
+const SITE = new URL('../build/', import.meta.url);
 /** If set, WebSocket connections must come from this origin. */
 const ORIGIN = process.env.ORIGIN;
 const MAX_GAMES = 20_000;
@@ -78,6 +81,27 @@ async function create(req: Request): Promise<Response> {
 	return Response.json({ code } satisfies CreateResponse);
 }
 
+/** A file of the built site, or the app shell for anything else (a game's page). */
+async function site(url: URL): Promise<Response> {
+	const path = decodeURIComponent(url.pathname);
+	if (path.includes('..') || path.includes('\0')) return new Response('Bad request', { status: 400 });
+	const rel = path.replace(/^\/+/, '');
+	for (const candidate of [rel, `${rel}.html`, `${rel}/index.html`.replace(/^\//, '')]) {
+		if (!candidate || candidate.endsWith('/')) continue;
+		const file = Bun.file(new URL(candidate, SITE));
+		if (await file.exists()) {
+			// Hashed build output never changes; everything else is checked each time.
+			const immutable = candidate.startsWith('_app/immutable/');
+			return new Response(file, {
+				headers: { 'cache-control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache' }
+			});
+		}
+	}
+	const shell = Bun.file(new URL('200.html', SITE));
+	if (await shell.exists()) return new Response(shell, { headers: { 'cache-control': 'no-cache' } });
+	return new Response('Not found', { status: 404 });
+}
+
 function parse(raw: string | Buffer): ClientMessage | null {
 	try {
 		const msg = JSON.parse(String(raw));
@@ -99,6 +123,8 @@ function parse(raw: string | Buffer): ClientMessage | null {
 
 const server = Bun.serve<SocketData>({
 	port: PORT,
+	// All interfaces, so the host's proxy can reach it.
+	hostname: process.env.HOST ?? '0.0.0.0',
 	async fetch(req, server) {
 		const url = new URL(req.url);
 		if (url.pathname === '/ws') {
@@ -111,7 +137,9 @@ const server = Bun.serve<SocketData>({
 		}
 		if (url.pathname === '/api/games' && req.method === 'POST') return create(req);
 		if (url.pathname === '/health') return new Response('ok');
-		return new Response('Not found', { status: 404 });
+		if (url.pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
+		if (req.method === 'GET' || req.method === 'HEAD') return site(url);
+		return new Response('Method not allowed', { status: 405 });
 	},
 	websocket: {
 		maxPayloadLength: 1024,
