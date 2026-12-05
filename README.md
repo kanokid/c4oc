@@ -83,19 +83,14 @@ The server reads these environment variables:
 
 ## Deployment
 
-In production, `server/index.ts` serves both:
+See [DEPLOYING.md](./DEPLOYING.md) for full setup instructions (install, environment variables, systemd service, Cloudflare Tunnel, and Vercel + separate-backend notes).
 
-- the built SvelteKit site from `build/`
-- the game API (`POST /api/games`) and WebSocket endpoint (`/ws`)
+Quick summary:
 
-That means a single process/port can host the whole app.
+- `server/index.ts` serves the built site, game API (`POST /api/games`), and WebSocket endpoint (`/ws`) as one process
+- `deploy/c4oc.service` is an example systemd unit
+- `deploy/update.sh` is a basic pull/build/restart script
 
-The `deploy/` directory contains example deployment files:
-
-- [`deploy/c4oc.service`](./deploy/c4oc.service) — example systemd unit
-- [`deploy/update.sh`](./deploy/update.sh) — pull, rebuild, restart script
-
-Note: game state is currently in memory, so restarting the server ends in-progress games.
 
 ## Project layout
 
