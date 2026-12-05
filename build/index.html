@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="text-scale" content="scale" />
+		<script>
+			// Saved settings, applied before the first paint so nothing flashes
+			// (the theme's colours themselves are in the root layout's head).
+			try {
+				var root = document.documentElement;
+				var theme = localStorage.getItem('c4oc:theme');
+				if (theme !== 'night' && theme !== 'paper') {
+					theme = matchMedia('(prefers-color-scheme: light)').matches ? 'paper' : 'night';
+				}
+				root.dataset.theme = theme;
+				if (localStorage.getItem('c4oc:symbols') === '1') root.dataset.symbols = '';
+			} catch (e) {}
+		</script>
+		<link href="./_app/immutable/entry/start.CUBS55ch.js" rel="modulepreload">
+		<link href="./_app/immutable/entry/payload.DSmR2FwN.js" rel="modulepreload">
+		<link href="./_app/immutable/chunks/DUTjbZNf.js" rel="modulepreload">
+		<link href="./_app/immutable/chunks/BXrnEf_C.js" rel="modulepreload">
+		<link href="./_app/immutable/chunks/DU1-APek.js" rel="modulepreload">
+		<link href="./_app/immutable/chunks/CIMc7bqm.js" rel="modulepreload">
+		<link href="./_app/immutable/chunks/DelECceg.js" rel="modulepreload">
+		<link href="./_app/immutable/entry/app.BhBlKDGY.js" rel="modulepreload">
+		<link href="./_app/immutable/nodes/0.NbCTj88Z.js" rel="modulepreload">
+		<link href="./_app/immutable/chunks/P3Pd_6ND.js" rel="modulepreload">
+		<link href="./_app/immutable/chunks/BlT9BQqK.js" rel="modulepreload">
+		<link href="./_app/immutable/nodes/2.CNUzNfQQ.js" rel="modulepreload">
+		<link href="./_app/immutable/chunks/BIaQ_Ax3.js" rel="modulepreload">
+		<link href="./_app/immutable/chunks/CvI3BPZt.js" rel="modulepreload">
+		<!--12qhfyh--><link rel="icon" href="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%20shape-rendering='crispEdges'%3e%3ctitle%3ec4oc%3c/title%3e%3crect%20width='16'%20height='16'%20rx='3'%20fill='%232f6fd8'/%3e%3ccircle%20cx='5'%20cy='5'%20r='2.6'%20fill='%234d4553'/%3e%3ccircle%20cx='11'%20cy='5'%20r='2.6'%20fill='%234d4553'/%3e%3ccircle%20cx='5'%20cy='11'%20r='2.6'%20fill='%23e2493f'/%3e%3ccircle%20cx='11'%20cy='11'%20r='2.6'%20fill='%23f2c33a'/%3e%3c/svg%3e"/> <link rel="preload" href="/_app/immutable/assets/GeistPixel-Square.B0mEoKr8.woff2" as="font" type="font/woff2" crossorigin="anonymous"/> <meta name="theme-color" content="#4d4553"/> <!----><style>@font-face{font-family:'Geist Pixel';src:url(/_app/immutable/assets/GeistPixel-Square.B0mEoKr8.woff2) format('woff2');font-display:swap;}html[data-theme='night']{--page-0:#3a3142;--page-1:#473e4d;--page-2:#534b59;--page-3:#605864;--page-4:#6c6570;--page-5:#8a8389;--page-6:#aca5a5;--page-7:#cec6c1;--blue-0:#3a3142;--blue-1:#374066;--blue-2:#354f89;--blue-3:#325dad;--blue-4:#306cd1;--blue-5:#5789da;--blue-6:#89a9dd;--blue-7:#bac9e0;--red-0:#3a3142;--red-1:#623741;--red-2:#8a3c41;--red-3:#b24240;--red-4:#da483f;--red-5:#e66a60;--red-6:#eb9489;--red-7:#f0bdb2;--yellow-0:#3a3142;--yellow-1:#665440;--yellow-2:#92773e;--yellow-3:#bd993c;--yellow-4:#e9bc3a;--yellow-5:#f3cc5c;--yellow-6:#f4d786;--yellow-7:#f5e2b0;--ground:#4d4554;}html[data-theme='paper']{--page-0:#3a3142;--page-1:#584e5d;--page-2:#766a78;--page-3:#958793;--page-4:#b3a3af;--page-5:#c5b7bd;--page-6:#d4c9c9;--page-7:#e4dad5;--blue-0:#3a3142;--blue-1:#374066;--blue-2:#354f89;--blue-3:#325dad;--blue-4:#306cd1;--blue-5:#5789da;--blue-6:#89a9dd;--blue-7:#bac9e0;--red-0:#3a3142;--red-1:#623741;--red-2:#8a3c41;--red-3:#b24240;--red-4:#da483f;--red-5:#e66a60;--red-6:#eb9489;--red-7:#f0bdb2;--yellow-0:#3a3142;--yellow-1:#665440;--yellow-2:#92773e;--yellow-3:#bd993c;--yellow-4:#e9bc3a;--yellow-5:#f3cc5c;--yellow-6:#f4d786;--yellow-7:#f5e2b0;--ground:#dfd5d2;}</style><!----><!----><!--1uha8ag--><!----><title>c4oc · Connect 4 with a friend</title>
+		<link href="./_app/immutable/assets/0.BP4uPLim.css" rel="stylesheet">
+		<link href="./_app/immutable/assets/Header.MsIUrFz1.css" rel="stylesheet">
+		<link href="./_app/immutable/assets/2.DJfD83I0.css" rel="stylesheet">
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents"><!--[--><!--[--><!--[0--><!--[--><!--[--><!--[-1--><!--[--><div class="board fade-in svelte-jpc25w" role="application" aria-label="Connect 4 board. Left and right arrows choose a column, Enter drops a piece, or press 1 to 7." tabindex="0"><canvas class="svelte-jpc25w" style="width: 2px; height: 2px;"></canvas> <!--[-1--><!--]--></div><!----> <header class="svelte-1elxaub"><a class="wordmark svelte-1elxaub" href="/" aria-label="c4oc, home"><span aria-hidden="true"><span class="r svelte-1elxaub">c</span><span class="y svelte-1elxaub">4</span><span class="r svelte-1elxaub">o</span><span class="y svelte-1elxaub">c</span></span></a> <!--[-1--><!--]--> <div class="tools svelte-1elxaub"><button class="btn icon symbols svelte-1elxaub" aria-pressed="false" aria-label="Shapes on pieces (colourblind mode)" title="Shapes on pieces"><svg viewBox="0 0 16 16" aria-hidden="true" class="svelte-1elxaub"><path d="M1.2 4.8l5.4 5.4M6.6 4.8l-5.4 5.4M11.8 4.2l3.6 6.2h-7.2Z"></path></svg></button> <button class="btn icon svelte-1elxaub" aria-label="Switch to light mode"><svg class="sun svelte-1elxaub" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5V1.5M8 14.5v-2M3.5 8h-2M14.5 8h-2M4.8 4.8 3.4 3.4M12.6 12.6l-1.4-1.4M4.8 11.2l-1.4 1.4M12.6 3.4l-1.4 1.4"></path><circle cx="8" cy="8" r="2.6"></circle></svg> <svg class="moon svelte-1elxaub" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 1 1 6.5 2.5a4.5 4.5 0 0 0 7 7Z"></path></svg></button></div></header><!----> <main class="svelte-1uha8ag" style="top: 72px;"><form class="hero rise svelte-1uha8ag"><h1 class="svelte-1uha8ag">Connect 4, instantly.</h1> <p class="lede svelte-1uha8ag">Send a link, play a friend.</p> <!--[-1--><!--]--> <div class="actions svelte-1uha8ag"><button class="btn primary play svelte-1uha8ag" type="submit">Play a friend</button> <button class="btn gear svelte-1uha8ag" type="button" aria-expanded="false" aria-controls="settings" aria-label="Game settings"><svg viewBox="0 0 16 16" aria-hidden="true" class="svelte-1uha8ag"><circle cx="8" cy="8" r="2.2"></circle><path d="M13.14 6.72L14.93 7.01L14.93 8.99L13.14 9.28L12.54 10.73L13.6 12.2L12.2 13.6L10.73 12.54L9.28 13.14L8.99 14.93L7.01 14.93L6.72 13.14L5.27 12.54L3.8 13.6L2.4 12.2L3.46 10.73L2.86 9.28L1.07 8.99L1.07 7.01L2.86 6.72L3.46 5.27L2.4 3.8L3.8 2.4L5.27 3.46L6.72 2.86L7.01 1.07L8.99 1.07L9.28 2.86L10.73 3.46L12.2 2.4L13.6 3.8L12.54 5.27Z"></path></svg></button></div> <p class="meta svelte-1uha8ag"><!--[-1--><!--]--> <!----><span class="bit rise svelte-1uha8ag">3 min + 2s</span><!----></p> <!--[-1--><!--]--> <!--[-1--><!--]--> <a class="practice svelte-1uha8ag" href="/local">or practice on one device →</a></form></main><!--]--><!--]--><!--]--><!----><!--]--><!--]--><!--]--><!----> <!--[-1--><!--]--><!--]-->
+			
+			<script>
+				{
+					__sveltekit_pfj5te = {
+						base: new URL(".", location).pathname.slice(0, -1),
+						version: "1796504572917"
+					};
+
+					const element = document.currentScript.parentElement;
+
+					import("./_app/immutable/entry/start.CUBS55ch.js").then(async (kit) => {
+						kit.init(__sveltekit_pfj5te);
+						const app = await import("./_app/immutable/entry/app.BhBlKDGY.js");
+						kit.start(app, element, {
+							node_ids: [0, 2],
+							data: [null,null],
+							form: null,
+							error: null
+						});
+					});
+				}
+			</script>
+		</div>
+	</body>
+</html>
